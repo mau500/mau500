@@ -1,0 +1,219 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+header h1 {
+  font-size: 1.9rem;
+  color: #1b5e20;
+  margin-bottom: 0.4rem;
+}
+
+.subtitle {
+  color: #555;
+  font-size: 1rem;
+}
+
+.input-section {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-bottom: 1.5rem;
+}
+
+.input-section label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+  color: #333;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  border: 1.5px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+  transition: border-color 0.2s;
+  color: #222;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #2e7d32;
+}
+
+.textarea-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+#char-count {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+#btn-limpar {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  transition: color 0.2s, background 0.2s;
+}
+
+#btn-limpar:hover {
+  color: #c62828;
+  background: #fdecea;
+}
+
+#btn-revisar {
+  display: block;
+  width: 100%;
+  padding: 0.85rem;
+  background-color: #2e7d32;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+#btn-revisar:hover {
+  background-color: #1b5e20;
+}
+
+#btn-revisar:active {
+  transform: scale(0.99);
+}
+
+#btn-revisar:disabled {
+  background-color: #a5d6a7;
+  cursor: not-allowed;
+}
+
+/* Loading */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-bottom: 1.5rem;
+  color: #555;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #c8e6c9;
+  border-top-color: #2e7d32;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Error */
+.erro {
+  background: #fdecea;
+  border: 1px solid #ef9a9a;
+  color: #c62828;
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
+/* Result */
+.resultado-section {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.resultado-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: #e8f5e9;
+  border-bottom: 1px solid #c8e6c9;
+}
+
+.resultado-header h2 {
+  font-size: 1.1rem;
+  color: #1b5e20;
+}
+
+#btn-copiar {
+  background: #fff;
+  border: 1px solid #a5d6a7;
+  color: #2e7d32;
+  padding: 0.4rem 0.8rem;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#btn-copiar:hover {
+  background: #c8e6c9;
+}
+
+#resultado {
+  padding: 1.5rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fffde7;
+  color: #1a1a2e;
+}
+
+/* Utilities */
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  header h1 { font-size: 1.4rem; }
+  .resultado-header { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+}

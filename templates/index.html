@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revisor Textual Profissional</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📝 Revisor Textual Profissional</h1>
+      <p class="subtitle">Análise gramatical do português brasileiro com diagnósticos didáticos</p>
+    </header>
+
+    <main>
+      <section class="input-section">
+        <label for="texto">Insira o texto para revisão:</label>
+        <textarea
+          id="texto"
+          placeholder="Cole ou digite aqui o texto que deseja revisar..."
+          rows="12"
+          maxlength="50000"
+        ></textarea>
+        <div class="textarea-footer">
+          <span id="char-count">0 / 50.000 caracteres</span>
+          <button id="btn-limpar" type="button" title="Limpar texto">✕ Limpar</button>
+        </div>
+        <button id="btn-revisar" type="button">Revisar Texto</button>
+      </section>
+
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Analisando o texto... isso pode levar alguns segundos.</p>
+      </div>
+
+      <div id="erro" class="erro hidden"></div>
+
+      <section id="resultado-section" class="resultado-section hidden">
+        <div class="resultado-header">
+          <h2>Resultado da Revisão</h2>
+          <button id="btn-copiar" type="button" title="Copiar resultado">📋 Copiar</button>
+        </div>
+        <pre id="resultado"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/script.js" defer></script>
+</body>
+</html>
