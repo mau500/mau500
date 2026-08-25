@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nomad|class — Horário EM2C</title>
+  <meta name="description" content="Horário animado da Turma EM2C: veja as aulas de hoje em tempo real.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238c5cff'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif'%3E◆%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./calendario.css">
+</head>
+<body>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span class="brand-name">nomad<strong>class</strong></span>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">🌙</button>
+    </header>
+
+    <main class="wrap">
+      <!-- Cartão principal: relógio, saudação e status ao vivo -->
+      <section class="hero-card" id="hero-card" aria-label="Status de agora">
+        <div class="hero-card__stripe" aria-hidden="true"></div>
+        <div class="hero-card__top">
+          <div class="hero-chip" aria-hidden="true"></div>
+          <span class="hero-turma">TURMA EM2C</span>
+        </div>
+
+        <p class="hero-eyebrow" id="hero-eyebrow">Bom dia,</p>
+        <h1 class="hero-clock" id="hero-clock">--:--</h1>
+        <p class="hero-date" id="hero-date">carregando data…</p>
+
+        <div class="hero-card__status">
+          <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Carregando sua grade…</span>
+        </div>
+
+        <div class="hero-card__number" aria-hidden="true">EM2C&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;2026</div>
+      </section>
+
+      <!-- Seletor de dia da semana -->
+      <nav class="day-tabs" id="day-tabs" role="tablist" aria-label="Selecionar dia da semana"></nav>
+
+      <!-- Extrato de aulas do dia selecionado -->
+      <section class="statement" aria-live="polite">
+        <div class="statement__head">
+          <h2 id="statement-title">Horário de hoje</h2>
+          <span class="statement__count" id="statement-count"></span>
+        </div>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+
+      <footer class="app-footer">
+        <p>Grade da Turma EM2C · toque em uma aula para ver a animação</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./calendario.js" defer></script>
+</body>
+</html>
