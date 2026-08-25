@@ -13,6 +13,11 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/calendario")
+def calendario():
+    return render_template("calendario.html")
+
+
 @app.route("/revisar", methods=["POST"])
 def revisar():
     data = request.get_json()
