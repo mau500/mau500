@@ -55,3 +55,11 @@ Atalho: `Ctrl+Enter` dentro da área de texto também aciona a revisão.
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Chave da API Anthropic (obrigatória) | — |
 | `PORT` | Porta do servidor | `5000` |
+
+---
+
+# The Ashen Gate (jogo)
+
+A pasta [`ashen-gate/`](ashen-gate/) traz um jogo 3D no estilo *soulslike* para o navegador: Antoni Gaudí
+percorre uma Barcelona coberta de fuligem, passando pelas próprias obras, e devolve a natureza à cidade.
+Veja [`ashen-gate/README.md`](ashen-gate/README.md) para rodar e jogar.

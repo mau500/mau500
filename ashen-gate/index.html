@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Ashen Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+  /* Um mundo visual único e sombrio: o jogo não troca de tema. */
+  :root {
+    color-scheme: dark;
+    --ink: #0e0d0c;
+    --ink-2: #1b1917;
+    --ash: #8a847b;
+    --bone: #ebe3d0;
+    --bone-dim: #b9b09c;
+    --blood: #9d2a26;
+    --blood-hi: #c8433a;
+    --moss: #86b64e;
+    --moss-dim: #4f6d2c;
+    --tile-blue: #2f6fb5;
+    --tile-gold: #e3b93a;
+    --ember: #d9793a;
+    --display: "Cinzel", "Trajan Pro", "Times New Roman", serif;
+    --text: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  }
+  html, body { height: 100%; margin: 0; background: var(--ink); color: var(--bone); overflow: hidden; }
+  body { font-family: var(--text); font-size: 18px; -webkit-user-select: none; user-select: none; touch-action: none; }
+  canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ink); }
+  [hidden] { display: none !important; }
+  #hud { z-index: 2; } #touch { z-index: 3; } #title { z-index: 4; } #banner { z-index: 5; } .panel { z-index: 6; } #fade { z-index: 7; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #bars { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); left: 22px; display: grid; gap: 5px; }
+  .bar { position: relative; height: 10px; background: rgba(10,9,8,.72); border: 1px solid rgba(235,227,208,.28); box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+  .bar > i { position: absolute; inset: 1px auto 1px 1px; background: var(--blood); transition: width .08s linear; }
+  .bar > b { position: absolute; inset: 1px auto 1px 1px; background: #e7c9a0; opacity: .55; transition: width .6s ease .35s; }
+  .bar.hp > i { background: linear-gradient(#b3342d, #7d1f1b); z-index: 1; }
+  .bar.st { height: 7px; }
+  .bar.st > i { background: linear-gradient(#94bf5a, #55762f); }
+
+  #eco { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: 22px; width: 210px; text-align: right; }
+  #eco .label { font-family: var(--display); font-size: 12px; letter-spacing: .22em; color: var(--bone-dim); }
+  #eco .pct { font-family: var(--display); font-size: 26px; color: var(--moss); font-variant-numeric: tabular-nums; line-height: 1.05; }
+  #eco .meter { margin-top: 5px; height: 8px; background: rgba(10,9,8,.75); border: 1px solid rgba(235,227,208,.25); position: relative; overflow: hidden; }
+  #eco .meter i { position: absolute; inset: 0 auto 0 0; background-image: var(--mosaic); background-size: 64px 8px; transition: width 1.2s ease; }
+
+  #inv { position: absolute; left: 22px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 16px; }
+  .slot { width: 58px; height: 58px; background: rgba(10,9,8,.7); border: 1px solid rgba(235,227,208,.25); position: relative; display: grid; place-items: center; }
+  .slot svg { width: 34px; height: 34px; }
+  .slot span { position: absolute; right: 4px; bottom: 1px; font-family: var(--display); font-size: 15px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
+  .slot em { position: absolute; left: 0; right: 0; top: -17px; text-align: center; font-style: normal; font-size: 10px; letter-spacing: .08em; color: var(--bone-dim); font-family: var(--display); }
+
+  #seiva { position: absolute; right: 22px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); min-width: 150px; padding: 6px 14px; background: rgba(10,9,8,.72); border: 1px solid rgba(235,227,208,.22); display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+  #seiva small { font-family: var(--display); font-size: 11px; letter-spacing: .2em; color: var(--bone-dim); }
+  #seiva b { font-family: var(--display); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  #seivaGain { position: absolute; right: 22px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); font-family: var(--display); color: var(--moss); font-size: 16px; opacity: 0; transition: opacity .3s; }
+
+  #prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); padding: 8px 22px; background: linear-gradient(90deg, transparent, rgba(8,7,6,.85) 18%, rgba(8,7,6,.85) 82%, transparent); font-size: 21px; white-space: nowrap; }
+  #prompt kbd { font-family: var(--display); font-size: 14px; border: 1px solid var(--bone-dim); padding: 1px 6px; margin-right: 8px; }
+
+  #boss { position: absolute; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(720px, 74vw); }
+  #boss .name { font-size: 20px; margin-bottom: 3px; text-shadow: 0 1px 3px #000; }
+  #boss .bar { height: 12px; }
+  #boss .bar > i { background: linear-gradient(#a8322b, #6e1c18); z-index: 1; }
+
+  #lockon { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid #f1e7cf; box-shadow: 0 0 8px rgba(255,240,200,.8); }
+  #enemyBars .eb { position: absolute; width: 70px; height: 5px; margin-left: -35px; background: rgba(0,0,0,.7); border: 1px solid rgba(255,255,255,.2); }
+  #enemyBars .eb i { position: absolute; inset: 0 auto 0 0; background: #a8322b; }
+
+  #toasts { position: absolute; left: 22px; bottom: calc(110px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 6px; }
+  .toast { padding: 5px 16px 5px 10px; background: linear-gradient(90deg, rgba(8,7,6,.88), transparent); font-size: 19px; animation: toastIn .3s ease both; }
+  .toast.out { animation: toastOut .5s ease both; }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(-12px); } }
+  @keyframes toastOut { to { opacity: 0; } }
+
+  /* ---------- Faixas (estilo "YOU DIED") ---------- */
+  #banner { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 26px 16px; text-align: center; pointer-events: none; background: linear-gradient(transparent, rgba(0,0,0,.78) 25%, rgba(0,0,0,.78) 75%, transparent); opacity: 0; }
+  #banner.show { animation: banner 4.2s ease both; }
+  #banner h2 { margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(34px, 6.4vw, 76px); letter-spacing: .06em; transform: scale(1); animation: bannerZoom 4.2s ease-out both; }
+  #banner.death h2 { color: #a42d27; }
+  #banner.win h2 { color: #d9c77b; }
+  #banner.eco h2 { color: #9bd466; }
+  #banner p { margin: 6px 0 0; font-size: 20px; color: var(--bone-dim); }
+  @keyframes banner { 0% { opacity: 0; } 14% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes bannerZoom { from { transform: scale(.96); } to { transform: scale(1.04); } }
+
+  #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease; }
+
+  /* ---------- Painéis (mensagens, fonte, pausa) ---------- */
+  .panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; background: rgba(12,11,10,.94); border: 1px solid rgba(235,227,208,.25); box-shadow: 0 20px 60px rgba(0,0,0,.7); padding: 22px 26px; }
+  .panel h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: .08em; color: var(--bone); text-wrap: balance; }
+  .panel .sub { color: var(--bone-dim); margin: 0 0 14px; font-style: italic; }
+  .panel p { line-height: 1.45; margin: 0 0 12px; }
+  .panel .foot { margin-top: 14px; font-size: 15px; color: var(--bone-dim); }
+  .mosaic-rule { height: 5px; background-image: var(--mosaic); background-size: 64px 5px; margin: 10px 0 14px; opacity: .85; }
+  .menu { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .menu button { all: unset; box-sizing: border-box; width: 100%; padding: 8px 14px; font-family: var(--text); font-size: 21px; color: var(--bone-dim); cursor: pointer; display: flex; justify-content: space-between; gap: 16px; }
+  .menu button .r { font-family: var(--display); font-size: 15px; color: var(--ash); font-variant-numeric: tabular-nums; align-self: center; }
+  .menu button:hover, .menu button.sel, .menu button:focus-visible { color: var(--bone); background: linear-gradient(90deg, rgba(134,182,78,.18), transparent); outline: none; }
+  .menu button { position: relative; }
+  .menu button.sel::before { content: "❖"; color: var(--moss); position: absolute; left: -2px; top: 50%; transform: translateY(-50%); font-size: 12px; }
+  .menu button[disabled] { opacity: .38; cursor: default; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 3px 18px; font-size: 18px; margin: 4px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats dt { color: var(--bone-dim); }
+  .stats dd { margin: 0; text-align: right; font-family: var(--display); font-size: 16px; }
+  .controls { display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; font-size: 18px; }
+  .controls kbd { font-family: var(--display); font-size: 13px; color: var(--bone); border: 1px solid rgba(235,227,208,.35); padding: 2px 7px; justify-self: start; white-space: nowrap; }
+  .controls span { color: var(--bone-dim); }
+
+  /* ---------- Tela de título ---------- */
+  #title { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; padding: 24px 16px; text-align: center; background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(8,7,6,.62), rgba(8,7,6,.2) 70%), radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.75) 100%); }
+  #title .over { font-family: var(--display); letter-spacing: .5em; font-size: 13px; color: var(--bone-dim); margin-left: .5em; }
+  #title h1 { margin: 10px 0 0; font-family: var(--display); font-weight: 500; font-size: clamp(44px, 9vw, 112px); letter-spacing: .08em; line-height: 1; color: #efe6cf; text-shadow: 0 4px 30px rgba(0,0,0,.8); text-wrap: balance; }
+  #title .tag { margin: 12px 0 0; font-size: clamp(18px, 2.4vw, 24px); font-style: italic; color: var(--bone-dim); max-width: 34ch; }
+  #title .mosaic-rule { width: min(420px, 80vw); margin: 22px 0 18px; }
+  #title .menu { width: min(300px, 86vw); }
+  #title .menu button { justify-content: center; }
+  #title .menu button.sel::before { display: none; }
+  #title .hint { margin-top: 26px; font-size: 15px; color: var(--ash); max-width: 52ch; }
+
+  #intro p { font-size: 20px; }
+
+  /* ---------- Controles de toque ---------- */
+  #touch { position: fixed; inset: 0; pointer-events: none; }
+  #touch .stick { position: absolute; left: 26px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 130px; height: 130px; border-radius: 50%; border: 1px solid rgba(235,227,208,.3); background: rgba(10,9,8,.3); pointer-events: auto; }
+  #touch .stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(235,227,208,.25); border: 1px solid rgba(235,227,208,.5); }
+  #touch .btns { position: absolute; right: 18px; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 62px); gap: 10px; pointer-events: auto; }
+  #touch .btns button { all: unset; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: rgba(10,9,8,.5); border: 1px solid rgba(235,227,208,.35); font-family: var(--display); font-size: 11px; letter-spacing: .06em; color: var(--bone); text-align: center; }
+  #touch .btns button:active { background: rgba(134,182,78,.35); }
+
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    #eco { width: 140px; right: 16px; }
+    #bars { left: 16px; }
+    #inv { left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .slot { width: 46px; height: 46px; }
+    .slot svg { width: 26px; height: 26px; }
+    #seiva { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); min-width: 0; }
+    #prompt { font-size: 17px; bottom: 44%; }
+    #toasts { left: 16px; bottom: calc(250px + env(safe-area-inset-bottom, 0px)); }
+    #boss { bottom: calc(250px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 32px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #banner h2 { animation: none; }
+    .toast { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" hidden>
+  <div id="bars">
+    <div class="bar hp" id="hpBar"><b></b><i></i></div>
+    <div class="bar st" id="stBar"><i></i></div>
+  </div>
+  <div id="eco">
+    <div class="label">NATUREZA</div>
+    <div class="pct" id="ecoPct">0%</div>
+    <div class="meter"><i id="ecoFill" style="width:0%"></i></div>
+  </div>
+  <div id="inv">
+    <div class="slot" title="Frasco de Orvalho (R)"><em>ORVALHO</em>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 3h8v5l5 6v12a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V14l5-6z" fill="#2c4a3a" stroke="#cfe6b0" stroke-width="1.4"/><path d="M8.5 17h15v9a1.6 1.6 0 0 1-1.6 1.6H10.1A1.6 1.6 0 0 1 8.5 26z" fill="#7fc65a"/></svg>
+      <span id="flaskN">3</span></div>
+    <div class="slot" title="Sementes"><em>SEMENTES</em>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29c-6-3-8-9-6-16 2-5 6-8 6-8s4 3 6 8c2 7 0 13-6 16z" fill="#6c4b2a" stroke="#e1cda4" stroke-width="1.3"/><path d="M16 9v18" stroke="#e1cda4" stroke-width="1.1"/><path d="M16 4c3-3 7-2 8 0-3 2-6 2-8 0z" fill="#86b64e"/></svg>
+      <span id="seedN">0</span></div>
+    <div class="slot" title="Fragmentos de trencadís"><em>TRENCADÍS</em>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9l8-5 3 8-9 4z" fill="#2f6fb5"/><path d="M16 12l-3-8 12 2-2 8z" fill="#e3b93a"/><path d="M7 16l9-4 7 2-4 12-10-2z" fill="#c8433a"/><path d="M23 14l4 9-8 3z" fill="#86b64e"/><path d="M5 9l8-5 12 2 2 8 0 9-8 3-10-2-2-7z" fill="none" stroke="#efe6cf" stroke-width="1.2"/></svg>
+      <span id="shardN">0</span></div>
+  </div>
+  <div id="seivaGain"></div>
+  <div id="seiva"><small>SEIVA</small><b id="seivaN">0</b></div>
+  <div id="prompt" hidden></div>
+  <div id="boss" hidden><div class="name" id="bossName"></div><div class="bar" id="bossBar"><b></b><i></i></div></div>
+  <div id="lockon" hidden></div>
+  <div id="enemyBars"></div>
+  <div id="toasts"></div>
+</div>
+
+<div id="banner"><h2 id="bannerTitle"></h2><p id="bannerSub"></p></div>
+<div id="fade"></div>
+
+<div id="panel" class="panel" hidden></div>
+
+<div id="title">
+  <div class="over">UMA ODISSEIA DE ANTONI GAUDÍ</div>
+  <h1>THE ASHEN GATE</h1>
+  <p class="tag">A Grande Fuligem cobriu Barcelona. A natureza, mestra do arquiteto, pede socorro.</p>
+  <div class="mosaic-rule"></div>
+  <div class="menu" id="titleMenu"></div>
+  <p class="hint" id="titleHint">Mouse e teclado ou controle recomendados. Clique para capturar o mouse.</p>
+</div>
+
+<div id="touch" hidden>
+  <div class="stick" id="stick"><i></i></div>
+  <div class="btns">
+    <button data-act="lock">MIRA</button>
+    <button data-act="interact">USAR</button>
+    <button data-act="flask">FRASCO</button>
+    <button data-act="heavy">FORTE</button>
+    <button data-act="attack">GOLPE</button>
+    <button data-act="roll">ROLAR</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
